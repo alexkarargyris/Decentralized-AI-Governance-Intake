@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Requirement Intake · Decentralized AI Governance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#15173B; --paper:#EBEDF4; --surface:#FFFFFF; --line:#D6DAE7;
+  --policy:#2E3A87; --policy-2:#4450B8; --policy-soft:#E7E9F6;
+  --capability:#B5670F; --cap-soft:#FBEBD4; --cap-line:#E7C79B;
+  --verify:#2C7A67; --verify-soft:#DDEFE9;
+  --muted:#5A5F78; --muted-2:#868BA3;
+  --danger:#B23A48;
+  --display:'Space Grotesk',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --r:10px; --shadow:0 1px 2px rgba(21,23,59,.06),0 12px 30px -18px rgba(21,23,59,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--body); color:var(--ink); background:var(--paper);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+  background-image:radial-gradient(circle at 1px 1px, rgba(46,58,135,.05) 1px, transparent 0);
+  background-size:26px 26px;
+}
+a{color:var(--policy)}
+button{font-family:var(--body);cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* header */
+header.app{border-bottom:1px solid var(--line);background:rgba(255,255,255,.72);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.mark{width:34px;height:34px;flex:none;border-radius:8px;background:linear-gradient(135deg,var(--policy),var(--policy-2));position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mark::before{content:"";position:absolute;inset:0;border-radius:8px;
+  background:
+    linear-gradient(90deg,transparent 46%, rgba(255,255,255,.55) 46%, rgba(255,255,255,.55) 54%, transparent 54%);}
+.mark::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:2px;background:var(--capability);box-shadow:0 0 0 2px rgba(181,103,15,.25)}
+.brand .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+.brand h1{font-family:var(--display);font-size:16px;font-weight:600;margin:1px 0 0;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-actions{display:flex;gap:9px;flex:none}
+.hbtn{font-size:12.5px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.hbtn:hover{border-color:var(--policy);color:var(--policy)}
+.hbtn svg{width:14px;height:14px}
+.head-right{display:flex;align-items:center;gap:14px;flex:none}
+.head-divider{width:1px;height:28px;background:var(--line);flex:none}
+.header-logo{display:flex;align-items:center;flex:none;opacity:.9;transition:opacity .15s}
+.header-logo:hover{opacity:1}
+.header-logo img{height:42px;width:auto;display:block}
+@media(max-width:640px){.head-divider,.header-logo{display:none}}
+
+/* stepper */
+.stepper{display:flex;gap:2px;padding:12px 0 0;overflow-x:auto;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.step-pill{flex:1;min-width:104px;display:flex;flex-direction:column;gap:6px;padding-bottom:12px;position:relative;background:none;border:0;text-align:left}
+.step-pill .bar{height:3px;border-radius:2px;background:var(--line);transition:background .3s}
+.step-pill .lab{font-size:11px;color:var(--muted-2);display:flex;align-items:center;gap:6px;font-weight:500}
+.step-pill .num{font-family:var(--mono);font-size:10px}
+.step-pill.done .bar{background:var(--policy-2)}
+.step-pill.active .bar{background:var(--capability)}
+.step-pill.active .lab{color:var(--ink)}
+.step-pill.done .lab{color:var(--muted)}
+.step-pill:disabled{cursor:not-allowed}
+.step-pill:not(:disabled):hover .lab{color:var(--policy)}
+
+/* layout */
+.grid{display:grid;grid-template-columns:1fr 356px;gap:26px;padding:26px 0 60px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+/* step card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.step-body{padding:26px 28px 22px}
+.step-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--capability);font-weight:500}
+.step-title{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em;margin:7px 0 4px}
+.step-lede{color:var(--muted);font-size:14px;max-width:56ch;margin:0 0 22px}
+
+.q{padding:17px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q-head{display:flex;align-items:baseline;gap:9px;margin-bottom:10px}
+.q-id{font-family:var(--mono);font-size:11px;color:var(--muted-2);padding-top:1px;flex:none}
+.q-label{font-size:14.5px;font-weight:600;color:var(--ink)}
+.q-hint{font-size:12.5px;color:var(--muted);margin:-4px 0 10px 0}
+.req-dot{color:var(--capability);font-weight:700}
+
+/* controls */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 13px;font-size:13px;color:var(--ink);display:inline-flex;align-items:center;gap:8px;transition:all .12s;line-height:1.25}
+.opt .k{font-family:var(--mono);font-size:12px;color:var(--policy)}
+.opt:hover{border-color:var(--policy-2)}
+.opt.sel{border-color:var(--policy);background:var(--policy-soft);box-shadow:inset 0 0 0 1px var(--policy)}
+.opt.sel .k{color:var(--policy)}
+.opt.multi.sel{border-color:var(--verify);background:var(--verify-soft);box-shadow:inset 0 0 0 1px var(--verify)}
+.opt.multi.sel .k{color:var(--verify)}
+.opt.wide{width:100%;justify-content:space-between}
+.opt .desc{color:var(--muted);font-size:12px;font-weight:400}
+input[type=text],input[type=number],textarea,select{
+  font-family:var(--body);font-size:13.5px;color:var(--ink);width:100%;
+  border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface);transition:border .12s,box-shadow .12s}
+textarea{resize:vertical;min-height:64px;line-height:1.55}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--policy);box-shadow:0 0 0 3px var(--policy-soft)}
+.field-row{display:flex;gap:10px;flex-wrap:wrap}
+.field-row>*{flex:1;min-width:120px}
+.sub{margin-top:12px;padding:14px;border:1px dashed var(--cap-line);border-radius:9px;background:linear-gradient(0deg,var(--cap-soft),transparent 140%)}
+.sub .sub-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--capability);margin-bottom:9px;display:block}
+
+/* module block */
+.mod{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.mod-head{display:flex;align-items:center;gap:10px;padding:12px 15px;background:var(--policy-soft)}
+.mod-code{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--policy);background:var(--surface);border:1px solid #cfd3ea;padding:2px 7px;border-radius:5px}
+.mod-name{font-weight:600;font-size:13.5px}
+.mod-why{font-size:11.5px;color:var(--muted);margin-left:auto;font-family:var(--mono)}
+.mod-body{padding:15px 16px}
+.mod-body .q:first-of-type{padding-top:0}
+
+/* nav */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 28px;border-top:1px solid var(--line);background:linear-gradient(0deg,#fbfbfe,transparent)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:11px 18px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--policy)}
+.btn.primary{background:var(--policy);color:#fff;border-color:var(--policy)}
+.btn.primary:hover{background:#26317a}
+.btn.gen{background:var(--capability);border-color:var(--capability);color:#fff}
+.btn.gen:hover{background:#9c580c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:15px;height:15px}
+.warn{color:var(--danger);font-size:12.5px;font-weight:500}
+
+/* live panel */
+.live{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:900px){.live{position:static}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.panel-h{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted-2);padding:13px 16px 0}
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:0;padding:16px}
+.node{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 8px;text-align:center;background:#fbfbfe;transition:.3s}
+.node .nt{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.node .nn{font-size:12px;font-weight:600;margin-top:3px}
+.node.on{border-color:var(--policy);background:var(--policy-soft)}
+.node.cap.on{border-color:var(--capability);background:var(--cap-soft)}
+.node.cap.on .nn{color:var(--capability)}
+.arrow{display:flex;align-items:center;color:var(--muted-2);padding:0 4px}
+.arrow.on{color:var(--policy)}
+.arrow.tocap.on{color:var(--capability)}
+/* modules live */
+.mods{padding:6px 16px 16px;display:flex;flex-direction:column;gap:7px}
+.mchip{display:flex;align-items:center;gap:9px;font-size:12px;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:#fcfcfe;transition:.2s}
+.mchip .mc{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted-2);flex:none;width:60px}
+.mchip .ml{color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+.mchip.on{border-color:#c9cfe8;background:var(--policy-soft)}
+.mchip.on .mc{color:var(--policy)}
+.mchip.on .ml{color:var(--ink)}
+.mchip.on .dot{background:var(--policy);box-shadow:0 0 0 3px rgba(46,58,135,.16)}
+.mchip.always .dot{background:var(--verify)}
+/* json preview */
+.jsonwrap{max-height:280px;overflow:auto;padding:0 16px 16px}
+pre.json{font-family:var(--mono);font-size:11.5px;line-height:1.6;color:#3a3f5c;margin:0;white-space:pre-wrap;word-break:break-word}
+.jk{color:var(--policy)} .js{color:var(--verify)} .jn{color:var(--capability)} .jb{color:#8a4fbf}
+.empty-note{padding:2px 16px 16px;color:var(--muted-2);font-size:12px}
+
+/* review/generate */
+.tabs{display:flex;gap:4px;padding:16px 20px 0;flex-wrap:wrap}
+.tab{font-family:var(--mono);font-size:12px;padding:8px 13px;border-radius:8px 8px 0 0;border:1px solid transparent;color:var(--muted);background:none}
+.tab.sel{color:var(--ink);border-color:var(--line);border-bottom-color:var(--surface);background:var(--surface);font-weight:600;margin-bottom:-1px}
+.tab:hover{color:var(--policy)}
+.codebox{margin:0 20px 18px;border:1px solid var(--line);border-radius:0 10px 10px 10px;position:relative}
+.codebox .copy{position:absolute;top:9px;right:9px;font-size:11px;font-family:var(--mono);padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);z-index:2}
+.codebox .copy:hover{color:var(--policy);border-color:var(--policy)}
+pre.code{font-family:var(--mono);font-size:12.5px;line-height:1.65;padding:16px;overflow:auto;margin:0;max-height:440px;color:#2c3050;white-space:pre}
+.cap-banner{margin:18px 20px 0;border:1px solid var(--cap-line);background:linear-gradient(120deg,var(--cap-soft),#fff);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:13px}
+.cap-banner .seal{width:34px;height:34px;flex:none;border-radius:8px;background:var(--capability);display:grid;place-items:center;color:#fff}
+.cap-banner .seal svg{width:18px;height:18px}
+.cap-banner b{font-family:var(--display);font-size:14px}
+.cap-banner p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+.conf-table{width:calc(100% - 40px);margin:0 20px 20px;border-collapse:collapse;font-size:12.5px}
+.conf-table th,.conf-table td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.conf-table th{background:var(--policy-soft);font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--policy);font-weight:600}
+.verdict{font-family:var(--mono);font-weight:600}
+.verdict.pass{color:var(--verify)} .verdict.fail{color:var(--danger)}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:2px 20px 18px}
+.scell{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.scell .sl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.scell .sv{font-size:13.5px;font-weight:600;margin-top:3px;word-break:break-word}
+.scell .sv.mono{font-family:var(--mono);font-size:12.5px;color:var(--policy)}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;z-index:50;box-shadow:0 10px 30px rgba(21,23,59,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fade{animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="wrap">
+    <div class="head-row">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <div class="eyebrow">Decentralized AI Governance</div>
+          <h1>Requirement Intake</h1>
+        </div>
+      </div>
+      <div class="head-right">
+        <div class="head-actions">
+        <button class="hbtn" id="loadBtn" title="Load a saved draft">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Load draft
+        </button>
+        <button class="hbtn" id="saveBtn" title="Download answers as JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save draft
+        </button>
+        <input type="file" id="loadFile" accept="application/json" hidden>
+        </div>
+        <div class="head-divider" aria-hidden="true"></div>
+        <a class="header-logo" href="https://mlcommons.org" target="_blank" rel="noopener" aria-label="MLCommons">
+          <img src="data:image/png;base64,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" alt="MLCommons" width="139" height="42">
+        </a>
+      </div>
+    </div>
+    <div class="stepper" id="stepper"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <main>
+      <div class="card">
+        <div class="step-body" id="stepBody"></div>
+        <div class="nav">
+          <button class="btn" id="backBtn">Back</button>
+          <div style="display:flex;align-items:center;gap:14px">
+            <span class="warn" id="warnMsg"></span>
+            <button class="btn primary" id="nextBtn">Continue</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="live" aria-label="Live requirement preview">
+      <div class="panel">
+        <div class="panel-h">Decoupling flow</div>
+        <div class="flow" id="flow"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">Active governance modules</div>
+        <div class="mods" id="liveMods"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">Requirement record · live</div>
+        <div id="livePreview"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------------- domain model ---------------- */
+const AREAS=[
+  {k:"accountability",n:"Accountability & Oversight",d:"roles, sign-off, authorization chains"},
+  {k:"protection",n:"Protection & Integrity",d:"security, privacy, integrity"},
+  {k:"transparency",n:"Transparency & Monitoring",d:"provenance, audit, logging"},
+];
+const OPS_BY_ASSET={
+  raw_dataset:["access","query","train","export","share","delete"],
+  data_slice:["access","export","share","evaluate"],
+  gradient:["aggregate","share","export"],
+  embedding:["access","aggregate","share","evaluate"],
+  model_weights:["access","train","infer","share","export","delete"],
+  inference_endpoint:["infer","query"],
+  analytics_result:["access","export","share"],
+  provenance_log:["access","query","export"],
+};
+const ASSETS=Object.keys(OPS_BY_ASSET);
+const DOMAINS=["biomedical","genomics","financial","general","other"];
+const CONTEXTS=["centralized","federated","p2p_ipfs"];
+const ACTORS=["data_requester","data_steward","model_trainer","aggregator","inference_client","auditor","any_authenticated"];
+const ASSIGNERS=["asset_owner","institution","consortium","regulator"];
+const MODALITIES=[
+  {k:"permission",d:"allow IF conditions are met"},
+  {k:"prohibition",d:"never allow"},
+  {k:"duty",d:"an action that MUST be performed"},
+];
+const PURPOSES=["research","clinical_care","commercial","model_evaluation","benchmarking"];
+const DUO_PRIMARY=["GRU (general research use)","HMB (health/medical/biomedical)","DS (disease-specific)","POA (population origins/ancestry)"];
+const DUO_MODS=["NPU (non-profit only)","PUB (publication required)","COL (collaboration required)","IRB (ethics approval)","GS (geographic)","TS (time limit)","MOR (methods restriction)"];
+const CREDENTIALS=[
+  "designated_signature","payment_receipt","tee_attestation","institutional_credential",
+  "ethics_irb_approval","data_steward_signoff","dp_noise_attestation","participant_count_attestation",
+  "identity_role_credential","purpose_declaration","deidentification_certificate"
+];
+const MODULES=[
+  {code:"M-ENV",name:"Execution environment",guard:s=>["train","aggregate","infer","query"].includes(s.operation),why:"train|aggregate|infer|query"},
+  {code:"M-DERIV",name:"Derivatives & reuse",guard:s=>["gradient","embedding","analytics_result"].includes(s.asset)||["aggregate","train"].includes(s.operation),why:"derived asset · agg|train"},
+  {code:"M-FL",name:"Federated learning",guard:s=>s.context==="federated"&&["train","aggregate"].includes(s.operation),why:"federated + train|aggregate"},
+  {code:"M-PURPOSE",name:"Purpose binding",guard:_=>true,why:"always",always:true},
+  {code:"M-JURIS",name:"Jurisdiction & residency",guard:s=>["raw_dataset","data_slice"].includes(s.asset)||["export","share"].includes(s.operation),why:"source data · export|share"},
+  {code:"M-CONSENT",name:"Consent / DUO",guard:s=>["biomedical","genomics"].includes(s.domain)&&["raw_dataset","data_slice"].includes(s.asset),why:"biomed data"},
+  {code:"M-TEMPORAL",name:"Validity & retention",guard:_=>true,why:"always",always:true},
+  {code:"M-MONITOR",name:"Monitoring obligations",guard:s=>s.modality==="duty"||s.area==="transparency",why:"duty · transparency"},
+  {code:"M-AUDIT",name:"Logging & provenance",guard:s=>s.area==="transparency"||["access","query","infer","export"].includes(s.operation),why:"transparency · access|egress"},
+];
+const STEPS=["Provenance","Router","Actor & rule","Constraints","Evidence","Conformance","Lifecycle","Generate"];
+
+/* ---------------- state ---------------- */
+let state={ step:0, answers:{
+  contributor:"",org:"",owner_wg:"unassigned",normative_source:"",
+  area:"",asset:"",operation:"",domain:"",context:"",
+  actor:"",assigner:"",modality:"",statement:"",
+  env:"none",envTee:[],envEmbed:"",envNet:"",
+  derivMin:"none",derivK:"",derivDp:"no",derivEps:"",derivDelta:"",derivTransforms:[],derivTransfer:"",derivCompose:"",
+  flSecureAgg:"no",flProtocol:"",flMaxRounds:"",flMinClients:"",flAgnostic:"",flEligibility:[],
+  purRestrict:"no",purPermitted:[],purProhibited:[],
+  jurResidency:"none",jurRegions:"",jurCrossBorder:"",jurMechanism:[],
+  duoPrimary:"",duoMods:[],
+  tmpLifetime:"24",tmpUnit:"h",tmpRevocation:"short_lived_only",tmpRetention:"none",tmpRetentionVal:"",
+  monEvents:[],monImmutable:"no",monProvenance:"",
+  evidence:{}, evidenceEdited:false,
+  passEx:"",failEx:"",
+  priority:"MUST",status:"draft",conflicts:""
+}, genTab:"record" };
+
+/* ---------------- helpers ---------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const A=()=>state.answers;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900);}
+function activeModules(){const a=A();const ctx={operation:a.operation,asset:a.asset,context:a.context,domain:a.domain,modality:a.modality,area:a.area};return MODULES.filter(m=>{try{return m.guard(ctx)}catch(e){return false}});}
+function isActive(code){return activeModules().some(m=>m.code===code);}
+
+/* ---------------- generic control builders ---------------- */
+function single(id,options,val,onPick,opts={}){
+  const box=el("div","opts");
+  options.forEach(o=>{
+    const k=typeof o==="string"?o:o.k;
+    const label=typeof o==="string"?null:o.n;
+    const desc=typeof o==="string"?null:o.d;
+    const b=el("button","opt"+(opts.wide?" wide":"")+(val===k?" sel":""));
+    b.type="button";
+    b.innerHTML = label
+      ? `<span>${label}${desc?` <span class="desc">— ${desc}</span>`:""}</span>`
+      : `<span class="k">${k}</span>${desc?`<span class="desc" style="margin-left:6px">— ${desc}</span>`:""}`;
+    b.onclick=()=>{onPick(val===k&&opts.deselectable?"":k);};
+    box.appendChild(b);
+  });
+  return box;
+}
+function multi(id,options,arr,onToggle,opts={}){
+  const box=el("div","opts");
+  options.forEach(o=>{
+    const k=typeof o==="string"?o:o.k, label=typeof o==="string"?null:o.n;
+    const on=arr.includes(k);
+    const b=el("button","opt multi"+(opts.wide?" wide":"")+(on?" sel":""));
+    b.type="button";
+    b.innerHTML= label?`<span>${label}</span>`:`<span class="k">${k}</span>`;
+    b.onclick=()=>{const n=on?arr.filter(x=>x!==k):[...arr,k];onToggle(n);};
+    box.appendChild(b);
+  });
+  return box;
+}
+function qBlock(id,label,control,{hint,required}={}){
+  const q=el("div","q");
+  const head=el("div","q-head");
+  head.appendChild(el("span","q-id",id));
+  head.appendChild(el("span","q-label",`${label} ${required?'<span class="req-dot">*</span>':''}`));
+  q.appendChild(head);
+  if(hint)q.appendChild(el("div","q-hint",hint));
+  q.appendChild(control);
+  return q;
+}
+function textInput(val,onInput,ph="",type="text"){
+  const i=el("input");i.type=type;i.value=val||"";i.placeholder=ph;
+  i.oninput=e=>onInput(e.target.value);return i;
+}
+function textArea(val,onInput,ph=""){
+  const t=el("textarea");t.value=val||"";t.placeholder=ph;t.oninput=e=>onInput(e.target.value);return t;
+}
+function set(k,v){A()[k]=v;render();}
+
+/* ---------------- step renderers ---------------- */
+function stepHeader(eyebrow,title,lede){
+  const w=el("div","fade");
+  w.appendChild(el("div","step-eyebrow",eyebrow));
+  w.appendChild(el("div","step-title",title));
+  w.appendChild(el("p","step-lede",lede));
+  return w;
+}
+
+function renderProvenance(){
+  const a=A(),w=stepHeader("Section 0 · Provenance","Who is proposing this?","Attribution and an optional normative source keep every requirement auditable and traceable to its origin.");
+  w.appendChild(qBlock("Q0.1","Your name or handle",textInput(a.contributor,v=>{a.contributor=v;silent();},"e.g. j.rivera"),{required:true}));
+  w.appendChild(qBlock("Q0.2","Organization",textInput(a.org,v=>{a.org=v;silent();},"e.g. Mercy Health Research")));
+  w.appendChild(qBlock("Q0.3","Owning working group",single("owner_wg",["unassigned","Biomedical-FL WG","Genomics / DUO WG","Audit & Transparency WG","Model & Derivatives WG"],a.owner_wg,v=>set("owner_wg",v))));
+  w.appendChild(qBlock("Q0.4","Normative source",textInput(a.normative_source,v=>{a.normative_source=v;silent();},"e.g. EU AI Act Art. 10 · DUO:HMB · NIST AI RMF"),{hint:"Optional — a law, standard, DUO code, or internal policy this requirement implements."}));
+  return w;
+}
+
+function renderRouter(){
+  const a=A(),w=stepHeader("Section 1 · Router","Classify the requirement","These five answers decide which governance modules load next — the branching you'll see light up on the right.");
+  w.appendChild(qBlock("Q1.1","Governance area",single("area",AREAS,a.area,v=>set("area",v),{wide:true}),{required:true}));
+  w.appendChild(qBlock("Q1.2","Asset class",single("asset",ASSETS,a.asset,v=>{a.asset=v;if(!OPS_BY_ASSET[v].includes(a.operation))a.operation="";render();}),{required:true}));
+  if(a.asset){
+    w.appendChild(qBlock("Q1.3","Operation",single("operation",OPS_BY_ASSET[a.asset],a.operation,v=>set("operation",v)),{required:true,hint:`Filtered to operations valid for <span style="font-family:var(--mono)">${a.asset}</span>.`}));
+  }else{
+    w.appendChild(qBlock("Q1.3","Operation",el("div","q-hint","Choose an asset class first — the valid operations depend on it."),{required:true}));
+  }
+  w.appendChild(qBlock("Q1.4","Domain",single("domain",DOMAINS,a.domain,v=>set("domain",v)),{required:true}));
+  w.appendChild(qBlock("Q1.5","Deployment context",single("context",CONTEXTS,a.context,v=>set("context",v)),{required:true}));
+  return w;
+}
+
+function renderActor(){
+  const a=A(),w=stepHeader("Sections 2–3 · Actor & rule","Whom does it bind, and how?","One requirement is one atomic rule: a permission, a prohibition, or a duty.");
+  w.appendChild(qBlock("Q2.1","Whose behavior does this rule constrain?",single("actor",ACTORS,a.actor,v=>set("actor",v)),{required:true}));
+  w.appendChild(qBlock("Q2.3","Who grants or owns the rule?",single("assigner",ASSIGNERS,a.assigner,v=>set("assigner",v))));
+  w.appendChild(qBlock("Q3.1","This requirement is a…",single("modality",MODALITIES,a.modality,v=>set("modality",v),{wide:true}),{required:true}));
+  w.appendChild(qBlock("Q3.2","One-line statement",textArea(a.statement,v=>{a.statement=v;silent();},"e.g. Training on this dataset is permitted only inside an attested TEE, for research."),{hint:"Plain language — this becomes the human-readable summary."}));
+  return w;
+}
+
+function renderConstraints(){
+  const mods=activeModules();
+  const w=stepHeader("Section 4 · Constraints","Conditions & obligations",`${mods.length} module${mods.length!==1?"s":""} loaded from your router answers. Only relevant conditions are shown.`);
+  mods.forEach(m=>w.appendChild(renderModule(m.code)));
+  return w;
+}
+function moduleShell(code,name,why,inner){
+  const m=el("div","mod");
+  const h=el("div","mod-head");
+  h.appendChild(el("span","mod-code",code));
+  h.appendChild(el("span","mod-name",name));
+  h.appendChild(el("span","mod-why",why));
+  m.appendChild(h);
+  const b=el("div","mod-body");b.appendChild(inner);m.appendChild(b);
+  return m;
+}
+function renderModule(code){
+  const a=A(),f=document.createDocumentFragment();
+  const meta=MODULES.find(x=>x.code===code);
+  switch(code){
+    case"M-ENV":{
+      f.appendChild(qBlock("Q-ENV.1","Protected environment required?",single("env",[{k:"none",n:"None"},{k:"tee",n:"TEE"},{k:"network_isolated",n:"Network-isolated"},{k:"both",n:"Both"}],a.env,v=>set("env",v))));
+      if(a.env==="tee"||a.env==="both"){
+        const s=el("div","sub");s.appendChild(el("span","sub-tag","TEE requirements"));
+        s.appendChild(qBlock("Q-ENV.2","Acceptable attestation type(s)",multi("envTee",["sgx","sev_snp","tdx","nitro","any_valid"],a.envTee,v=>set("envTee",v))));
+        s.appendChild(qBlock("Q-ENV.3","Embed the attested TEE identity in the capability?",single("envEmbed",[{k:"yes",n:"Yes"},{k:"no",n:"No"}],a.envEmbed,v=>set("envEmbed",v))));
+        f.appendChild(s);
+      }
+      if(a.env==="network_isolated"||a.env==="both"){
+        const s=el("div","sub");s.appendChild(el("span","sub-tag","Network isolation"));
+        s.appendChild(qBlock("Q-ENV.4","Isolation level",single("envNet",[{k:"no_egress",n:"No egress"},{k:"allowlist_only",n:"Allowlist only"}],a.envNet,v=>set("envNet",v))));
+        f.appendChild(s);
+      }
+      break;}
+    case"M-DERIV":{
+      f.appendChild(qBlock("Q-DERIV.1","Minimum contributors before this derivative may be used?",single("derivMin",[{k:"none",n:"No minimum"},{k:"threshold",n:"Threshold n ≥ k"}],a.derivMin,v=>set("derivMin",v))));
+      if(a.derivMin==="threshold"){const s=el("div","sub");s.appendChild(el("span","sub-tag","Participant threshold"));s.appendChild(qBlock("Q-DERIV.1k","Value of k",textInput(a.derivK,v=>{a.derivK=v;silent();},"e.g. 3","number")));f.appendChild(s);}
+      f.appendChild(qBlock("Q-DERIV.2","Differential privacy required?",single("derivDp",[{k:"no",n:"No"},{k:"yes",n:"Yes"}],a.derivDp,v=>set("derivDp",v))));
+      if(a.derivDp==="yes"){const s=el("div","sub");s.appendChild(el("span","sub-tag","DP budget"));const row=el("div","field-row");row.appendChild(textInput(a.derivEps,v=>{a.derivEps=v;silent();},"ε max","number"));row.appendChild(textInput(a.derivDelta,v=>{a.derivDelta=v;silent();},"δ","number"));s.appendChild(qBlock("Q-DERIV.2b","Budget (ε, δ)",row));f.appendChild(s);}
+      f.appendChild(qBlock("Q-DERIV.3","Permissible transformations",multi("derivTransforms",["aggregate","fine_tune","distill","embed"],a.derivTransforms,v=>set("derivTransforms",v))));
+      f.appendChild(qBlock("Q-DERIV.4","Cross-task / cross-purpose transfer",single("derivTransfer",[{k:"yes",n:"Allowed"},{k:"no",n:"Prohibited"},{k:"only_with_new_capability",n:"Only with new capability"}],a.derivTransfer,v=>set("derivTransfer",v))));
+      f.appendChild(qBlock("Q-DERIV.5","Compose with other institutions' artifacts?",single("derivCompose",[{k:"yes",n:"Yes"},{k:"no",n:"No"},{k:"conditional",n:"Conditional"}],a.derivCompose,v=>set("derivCompose",v))));
+      break;}
+    case"M-FL":{
+      f.appendChild(qBlock("Q-FL.1","Secure aggregation required?",single("flSecureAgg",[{k:"no",n:"No"},{k:"yes",n:"Yes"}],a.flSecureAgg,v=>set("flSecureAgg",v))));
+      if(a.flSecureAgg==="yes"){const s=el("div","sub");s.appendChild(el("span","sub-tag","Protocol"));s.appendChild(qBlock("Q-FL.1b","Aggregation protocol",single("flProtocol",[{k:"secure_agg_bonawitz",n:"Secure Agg (Bonawitz)"},{k:"other",n:"Other"}],a.flProtocol,v=>set("flProtocol",v))));f.appendChild(s);}
+      const row=el("div","field-row");row.appendChild(textInput(a.flMaxRounds,v=>{a.flMaxRounds=v;silent();},"max rounds","number"));row.appendChild(textInput(a.flMinClients,v=>{a.flMinClients=v;silent();},"min clients / round","number"));
+      f.appendChild(qBlock("Q-FL.2","Per-round limits",row,{hint:"Leave blank for no limit."}));
+      f.appendChild(qBlock("Q-FL.3","Client-eligibility credentials to join a round",multi("flEligibility",["institutional_credential","dp_attestation","identity_credential"],a.flEligibility,v=>set("flEligibility",v))));
+      f.appendChild(qBlock("Q-FL.4","Aggregator must be policy-agnostic (acts only on an Aggregation Capability Package)?",single("flAgnostic",[{k:"yes",n:"Yes"},{k:"no",n:"No"}],a.flAgnostic,v=>set("flAgnostic",v))));
+      break;}
+    case"M-PURPOSE":{
+      f.appendChild(qBlock("Q-PUR.1","Restrict to specific purposes?",single("purRestrict",[{k:"no",n:"No restriction"},{k:"yes",n:"Yes"}],a.purRestrict,v=>set("purRestrict",v))));
+      if(a.purRestrict==="yes"){
+        const s=el("div","sub");s.appendChild(el("span","sub-tag","Purpose binding"));
+        s.appendChild(qBlock("Q-PUR.2","Permitted purposes",multi("purPermitted",PURPOSES,a.purPermitted,v=>set("purPermitted",v))));
+        s.appendChild(qBlock("Q-PUR.3","Explicitly prohibited purposes",multi("purProhibited",PURPOSES,a.purProhibited,v=>set("purProhibited",v))));
+        f.appendChild(s);
+      }
+      break;}
+    case"M-JURIS":{
+      f.appendChild(qBlock("Q-JUR.1","Data-residency restriction?",single("jurResidency",[{k:"none",n:"None"},{k:"must_remain_in",n:"Must remain in region(s)"}],a.jurResidency,v=>set("jurResidency",v))));
+      if(a.jurResidency==="must_remain_in"){const s=el("div","sub");s.appendChild(el("span","sub-tag","Residency"));s.appendChild(qBlock("Q-JUR.1b","Permitted region(s)",textInput(a.jurRegions,v=>{a.jurRegions=v;silent();},"e.g. EU, CH")));f.appendChild(s);}
+      f.appendChild(qBlock("Q-JUR.2","Cross-border transfer",single("jurCrossBorder",[{k:"yes",n:"Allowed"},{k:"no",n:"Prohibited"},{k:"only_under_mechanism",n:"Only under mechanism"}],a.jurCrossBorder,v=>set("jurCrossBorder",v))));
+      if(a.jurCrossBorder==="only_under_mechanism"){const s=el("div","sub");s.appendChild(el("span","sub-tag","Transfer mechanism"));s.appendChild(qBlock("Q-JUR.2b","Acceptable mechanism(s)",multi("jurMechanism",["gdpr_scc","adequacy","other"],a.jurMechanism,v=>set("jurMechanism",v))));f.appendChild(s);}
+      break;}
+    case"M-CONSENT":{
+      f.appendChild(qBlock("Q-CON.1","Primary DUO category",single("duoPrimary",DUO_PRIMARY,a.duoPrimary,v=>set("duoPrimary",v),{wide:true})));
+      f.appendChild(qBlock("Q-CON.2","DUO secondary modifiers",multi("duoMods",DUO_MODS,a.duoMods,v=>set("duoMods",v))));
+      break;}
+    case"M-TEMPORAL":{
+      const row=el("div","field-row");row.appendChild(textInput(a.tmpLifetime,v=>{a.tmpLifetime=v;silent();},"value","number"));
+      const sel=el("select");["m","h","d"].forEach(u=>{const o=el("option",null,u==="m"?"minutes":u==="h"?"hours":"days");o.value=u;if(a.tmpUnit===u)o.selected=true;sel.appendChild(o);});sel.onchange=e=>{a.tmpUnit=e.target.value;silent();};row.appendChild(sel);
+      f.appendChild(qBlock("Q-TMP.1","Maximum capability lifetime",row));
+      f.appendChild(qBlock("Q-TMP.2","Revocation model",single("tmpRevocation",[{k:"short_lived_only",n:"Short-lived only"},{k:"explicit_revocation",n:"Explicit revocation"}],a.tmpRevocation,v=>set("tmpRevocation",v))));
+      f.appendChild(qBlock("Q-TMP.3","Artifact retention after use?",single("tmpRetention",[{k:"none",n:"No limit"},{k:"delete_after",n:"Delete after"}],a.tmpRetention,v=>set("tmpRetention",v))));
+      if(a.tmpRetention==="delete_after"){const s=el("div","sub");s.appendChild(el("span","sub-tag","Retention"));s.appendChild(qBlock("Q-TMP.3b","Delete after",textInput(a.tmpRetentionVal,v=>{a.tmpRetentionVal=v;silent();},"e.g. 30 days")));f.appendChild(s);}
+      break;}
+    case"M-MONITOR":case"M-AUDIT":{
+      if(code==="M-MONITOR"&&isActive("M-AUDIT"))return f; // render combined once, under whichever appears
+      f.appendChild(qBlock("Q-MON.1","Events that must be logged",multi("monEvents",["access","each_computation","egress","aggregation","inference_request"],a.monEvents,v=>set("monEvents",v))));
+      f.appendChild(qBlock("Q-MON.2","Log immutability",single("monImmutable",[{k:"no",n:"Not required"},{k:"append_only",n:"Append-only"},{k:"ledger",n:"Ledger"}],a.monImmutable,v=>set("monImmutable",v))));
+      f.appendChild(qBlock("Q-MON.4","Track provenance across derivatives?",single("monProvenance",[{k:"yes",n:"Yes"},{k:"no",n:"No"}],a.monProvenance,v=>set("monProvenance",v))));
+      break;}
+  }
+  return moduleShell(code,meta.name,meta.why,f);
+}
+
+/* evidence auto-suggestion */
+function suggestedEvidence(){
+  const a=A(),s=new Set();
+  if(a.env==="tee"||a.env==="both")s.add("tee_attestation");
+  if(a.derivDp==="yes")s.add("dp_noise_attestation");
+  if(a.derivMin==="threshold")s.add("participant_count_attestation");
+  if(a.area==="accountability"){s.add("designated_signature");s.add("data_steward_signoff");}
+  if(a.duoMods.some(m=>m.startsWith("IRB")))s.add("ethics_irb_approval");
+  if(a.purRestrict==="yes")s.add("purpose_declaration");
+  if(["biomedical","genomics"].includes(a.domain))s.add("deidentification_certificate");
+  if(a.context==="federated")s.add("institutional_credential");
+  s.add("identity_role_credential");
+  return s;
+}
+function renderEvidence(){
+  const a=A();
+  if(!a.evidenceEdited){ // seed from suggestions once
+    const sug=suggestedEvidence();
+    sug.forEach(c=>{if(!(c in a.evidence))a.evidence[c]={on:true,issuance:defaultIssuance(c)};});
+  }
+  const w=stepHeader("Section 5 · Evidence","Required credentials","Pre-selected from your earlier answers. Confirm which the requester must present and how each is issued.");
+  const box=el("div");
+  CREDENTIALS.forEach(c=>{
+    const rec=a.evidence[c];const on=rec&&rec.on;
+    const q=el("div","q");
+    const head=el("div",null);head.style.display="flex";head.style.alignItems="center";head.style.gap="10px";head.style.flexWrap="wrap";
+    const b=el("button","opt multi"+(on?" sel":""));b.type="button";b.style.minWidth="240px";
+    b.innerHTML=`<span class="k">${c}</span>`+(suggestedEvidence().has(c)?'<span class="desc" style="margin-left:6px">suggested</span>':'');
+    b.onclick=()=>{a.evidenceEdited=true;if(on){a.evidence[c].on=false;}else{a.evidence[c]={on:true,issuance:(rec&&rec.issuance)||defaultIssuance(c)};}render();};
+    head.appendChild(b);
+    if(on){
+      const sel=el("select");sel.style.maxWidth="220px";
+      [["automated","automated"],["human_reviewed","human-reviewed"],["third_party","third-party attested"]].forEach(([v,l])=>{const o=el("option",null,l);o.value=v;if(rec.issuance===v)o.selected=true;sel.appendChild(o);});
+      sel.onchange=e=>{a.evidenceEdited=true;a.evidence[c].issuance=e.target.value;silent();};
+      head.appendChild(el("span",null,'<span style="font-size:12px;color:var(--muted);font-family:var(--mono)">issuance →</span>'));
+      head.appendChild(sel);
+    }
+    q.appendChild(head);box.appendChild(q);
+  });
+  w.appendChild(box);
+  return w;
+}
+function defaultIssuance(c){
+  if(["tee_attestation","dp_noise_attestation","participant_count_attestation","purpose_declaration"].includes(c))return"automated";
+  if(["designated_signature","data_steward_signoff","ethics_irb_approval"].includes(c))return"human_reviewed";
+  return"third_party";
+}
+
+function renderConformance(){
+  const a=A(),w=stepHeader("Section 6 · Conformance","Make it self-testing","A pass example and a fail example turn this requirement into an automated regression test that travels with the policy object.");
+  w.appendChild(qBlock("Q6.1","PASS — an evidence bundle that should be granted",textArea(a.passEx,v=>{a.passEx=v;silent();},"steward sig ✓, payment receipt ✓, TDX attestation ✓, IRB ✓, purpose=research → allow")));
+  w.appendChild(qBlock("Q6.2","FAIL — a bundle that should be denied (and why)",textArea(a.failEx,v=>{a.failEx=v;silent();},"steward sig ✓, payment ✓, no TEE attestation → deny (protected-compute requirement unmet)")));
+  return w;
+}
+function renderLifecycle(){
+  const a=A(),w=stepHeader("Section 7 · Lifecycle","Priority & status","Set how binding this is and how it relates to other requirements in the registry.");
+  w.appendChild(qBlock("Q7.1","Priority",single("priority",["MUST","SHOULD","MAY"],a.priority,v=>set("priority",v))));
+  w.appendChild(qBlock("Q7.2","Conflicts or dependencies",textInput(a.conflicts,v=>{a.conflicts=v;silent();},"e.g. depends on REQ-0002; conflicts with REQ-0011")));
+  w.appendChild(qBlock("Q7.4","Submit as",single("status",[{k:"draft",n:"Draft"},{k:"proposed_for_review",n:"Proposed for review"}],a.status,v=>set("status",v))));
+  return w;
+}
+
+/* ---------------- output builders ---------------- */
+function pad(n){return String(n).padStart(2,"0");}
+function isoDuration(){const a=A();const v=parseInt(a.tmpLifetime||"0",10);if(!v)return null;return a.tmpUnit==="d"?`P${v}D`:`PT${v}${a.tmpUnit.toUpperCase()}`;}
+function buildRecord(){
+  const a=A();const constraints=[],duties=[],prohibitions=[];const evd=[];
+  // env
+  if((a.env==="tee"||a.env==="both")&&a.envTee.length)constraints.push({left_operand:"environment",operator:"isAnyOf",right_operand:[...a.envTee]});
+  if((a.env==="tee"||a.env==="both")&&a.envEmbed==="yes")duties.push({action:"bind_tee_identity"});
+  if((a.env==="network_isolated"||a.env==="both")&&a.envNet)constraints.push({left_operand:"network",operator:"eq",right_operand:a.envNet});
+  // deriv
+  if(a.derivMin==="threshold"&&a.derivK)constraints.push({left_operand:"participantCount",operator:"gteq",right_operand:Number(a.derivK)});
+  if(a.derivDp==="yes"&&a.derivEps)constraints.push({left_operand:"dpEpsilon",operator:"lteq",right_operand:Number(a.derivEps)});
+  if(a.derivTransfer==="no")prohibitions.push({action:"transfer",constraint:[{left_operand:"crossTask",operator:"eq",right_operand:true}]});
+  if(a.derivTransfer==="only_with_new_capability")duties.push({action:"reissue_capability"});
+  if(a.derivCompose==="no")prohibitions.push({action:"compose"});
+  // fl
+  if(a.flSecureAgg==="yes"&&a.flProtocol)constraints.push({left_operand:"secureAggregation",operator:"eq",right_operand:a.flProtocol});
+  if(a.flMaxRounds)constraints.push({left_operand:"round",operator:"lteq",right_operand:Number(a.flMaxRounds)});
+  if(a.flMinClients)constraints.push({left_operand:"clientsPerRound",operator:"gteq",right_operand:Number(a.flMinClients)});
+  if(a.flAgnostic==="yes")duties.push({action:"require_capability_package",assignee:"aggregator"});
+  // purpose
+  if(a.purRestrict==="yes"&&a.purPermitted.length)constraints.push({left_operand:"purpose",operator:"isAnyOf",right_operand:[...a.purPermitted]});
+  if(a.purRestrict==="yes")a.purProhibited.forEach(p=>prohibitions.push({action:"use",constraint:[{left_operand:"purpose",operator:"eq",right_operand:p}]}));
+  // jurisdiction
+  if(a.jurResidency==="must_remain_in"&&a.jurRegions)constraints.push({left_operand:"spatial",operator:"isPartOf",right_operand:a.jurRegions.split(",").map(x=>x.trim()).filter(Boolean)});
+  if(a.jurCrossBorder==="no")prohibitions.push({action:"transfer",constraint:[{left_operand:"spatial",operator:"crossesBorder",right_operand:true}]});
+  // consent modifiers
+  a.duoMods.forEach(m=>{
+    if(m.startsWith("NPU"))constraints.push({left_operand:"purpose",operator:"neq",right_operand:"commercial"});
+    if(m.startsWith("PUB"))duties.push({action:"publish_results"});
+    if(m.startsWith("COL"))duties.push({action:"require_collaboration"});
+  });
+  // temporal
+  const iso=isoDuration();if(iso)constraints.push({left_operand:"elapsedTime",operator:"lteq",right_operand:iso});
+  if(a.tmpRetention==="delete_after"&&a.tmpRetentionVal)duties.push({action:"delete_after",constraint:[{left_operand:"elapsedTime",operator:"eq",right_operand:a.tmpRetentionVal}]});
+  // monitoring
+  if(a.monEvents.length){const d={action:"log",constraint:[{left_operand:"event",operator:"isAnyOf",right_operand:[...a.monEvents]}]};if(a.monImmutable!=="no")d.attribute={immutability:a.monImmutable};duties.push(d);}
+  if(a.monProvenance==="yes")duties.push({action:"track_provenance"});
+  // evidence
+  Object.entries(a.evidence).forEach(([c,r])=>{if(r&&r.on)evd.push({credential_type:c,issuance:r.issuance});});
+
+  const rec={
+    id:"REQ-<assigned-on-merge>",
+    governance_area:a.area||null, asset_class:a.asset||null, operation:a.operation||null,
+    actor_role:a.actor||null, modality:a.modality||null, statement:a.statement||"",
+  };
+  if(constraints.length)rec.constraints=constraints;
+  if(prohibitions.length)rec.prohibitions=prohibitions;
+  if(duties.length)rec.duties=duties;
+  if(evd.length)rec.required_evidence=evd;
+  rec.conformance={pass_example:a.passEx||"",fail_example:a.failEx||""};
+  rec.deployment_context=a.context||null; rec.domain=a.domain||null;
+  rec.priority=a.priority; rec.normative_source=a.normative_source||null;
+  rec.owner_wg=a.owner_wg; rec.status=a.status;
+  return rec;
+}
+function buildODRL(){
+  const a=A(),rec=buildRecord();
+  const ruleKey=a.modality==="prohibition"?"prohibition":a.modality==="duty"?"obligation":"permission";
+  const con=(rec.constraints||[]).map(c=>({leftOperand:c.left_operand,operator:c.operator,rightOperand:c.right_operand}));
+  const duties=(rec.duties||[]).map(d=>{const o={action:d.action};if(d.constraint)o.constraint=d.constraint.map(c=>({leftOperand:c.left_operand,operator:c.operator,rightOperand:c.right_operand}));return o;});
+  const rule={action:a.operation||"use",assignee:{"@type":`vc:${a.actor||"any"}`},...(con.length?{constraint:con}:{}),...(duties.length&&ruleKey!=="obligation"?{duty:duties}:{})};
+  const doc={"@context":"http://www.w3.org/ns/odrl.jsonld","@type":"Offer",uid:"urn:policy:"+(a.asset||"asset")+":"+(a.operation||"op"),target:`asset:${a.asset||"target"}`,assigner:`org:${a.assigner||"owner"}`};
+  doc[ruleKey==="obligation"?"obligation":ruleKey]=[ruleKey==="obligation"?{action:(a.monEvents.length?"log":"comply"),...(duties.length?{duty:duties}:{})}:rule];
+  if((rec.prohibitions||[]).length){
+    const extra=rec.prohibitions.map(p=>({action:p.action,...(p.constraint?{constraint:p.constraint.map(c=>({leftOperand:c.left_operand,operator:c.operator,rightOperand:c.right_operand}))}:{})}));
+    doc.prohibition=(doc.prohibition||[]).concat(extra);
+  }
+  return JSON.stringify(doc,null,2);
+}
+function buildRego(){
+  const a=A(),rec=buildRecord();
+  const pkg=`governance.${(a.asset||"asset")}_${(a.operation||"op")}`.replace(/[^a-z0-9_.]/g,"_");
+  let L=[`package ${pkg}`,``,`default allow = false`,``,`allow {`];
+  L.push(`  input.action == "${a.operation||"op"}"`);
+  (rec.required_evidence||[]).forEach(e=>{
+    if(e.credential_type==="tee_attestation"){
+      L.push(`  input.evidence.tee_attestation.valid == true`);
+      if(a.envTee.length&&!a.envTee.includes("any_valid"))L.push(`  input.evidence.tee_attestation.type == {${a.envTee.map(t=>`"${t}"`).join(",")}}[_]`);
+    }else{
+      L.push(`  valid_credential(input.evidence.${e.credential_type})`);
+    }
+  });
+  if(a.purRestrict==="yes"&&a.purPermitted.length)L.push(`  input.request.purpose == {${a.purPermitted.map(p=>`"${p}"`).join(",")}}[_]`);
+  if(a.derivMin==="threshold"&&a.derivK)L.push(`  input.request.participant_count >= ${a.derivK}`);
+  if(a.derivDp==="yes"&&a.derivEps)L.push(`  input.evidence.dp_noise_attestation.epsilon <= ${a.derivEps}`);
+  if(isoDuration())L.push(`  time.now_ns() < input.capability.exp`);
+  L.push(`}`);
+  L.push(``,`valid_credential(c) {`,`  c.valid == true`,`  c.expiry > time.now_ns()`,`}`);
+  if((rec.prohibitions||[]).length){L.push(``,`# prohibitions (deny overrides)`);rec.prohibitions.forEach(p=>{L.push(`deny { input.action == "${p.action}" }`);});}
+  return L.join("\n");
+}
+
+/* ---------------- generate step ---------------- */
+function renderGenerate(){
+  const a=A();
+  const w=el("div","fade");
+  w.appendChild(el("div","step-eyebrow","Section 8 · Generate"));
+  w.appendChild(el("div","step-title","Requirement, ready to issue"));
+  w.appendChild(el("p","step-lede","One atomic rule, captured. Below are the machine-readable record and the policy-object skeletons — a starting point for working-group review, never auto-published."));
+  // capability banner
+  const banner=el("div","cap-banner");
+  banner.innerHTML=`<div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <div><b>Capability package will carry these terms.</b><p>Evidence is verified once by the Policy Engine; guardians enforce the issued capability without re-interpreting policy.</p></div>`;
+  w.appendChild(banner);
+  // summary cells
+  const grid=el("div","summary-grid");
+  const cells=[["Area",a.area],["Asset",a.asset],["Operation",a.operation],["Actor",a.actor],["Modality",a.modality],["Modules active",activeModules().length],["Evidence types",Object.values(a.evidence).filter(x=>x&&x.on).length],["Priority",a.priority]];
+  cells.forEach(([l,v])=>{const c=el("div","scell");c.innerHTML=`<div class="sl">${l}</div><div class="sv mono">${v||"—"}</div>`;grid.appendChild(c);});
+  w.appendChild(grid);
+  // tabs
+  const tabs=el("div","tabs");
+  [["record","Requirement record"],["odrl","ODRL skeleton"],["rego","Rego skeleton"],["conf","Conformance test"]].forEach(([k,l])=>{
+    const t=el("button","tab"+(state.genTab===k?" sel":""),l);t.onclick=()=>{state.genTab=k;render();};tabs.appendChild(t);
+  });
+  w.appendChild(tabs);
+  if(state.genTab==="conf"){
+    const table=el("table","conf-table");
+    table.innerHTML=`<tr><th>Case</th><th>Evidence bundle</th><th>Expected</th></tr>
+      <tr><td class="verdict pass">PASS</td><td>${(a.passEx||"—").replace(/</g,"&lt;")}</td><td class="verdict pass">allow</td></tr>
+      <tr><td class="verdict fail">FAIL</td><td>${(a.failEx||"—").replace(/</g,"&lt;")}</td><td class="verdict fail">deny</td></tr>`;
+    w.appendChild(table);
+  }else{
+    const code=state.genTab==="record"?JSON.stringify(buildRecord(),null,2):state.genTab==="odrl"?buildODRL():buildRego();
+    const box=el("div","codebox");
+    const copy=el("button","copy","Copy");copy.onclick=()=>{navigator.clipboard.writeText(code).then(()=>toast("Copied to clipboard"));};
+    box.appendChild(copy);
+    const pre=el("pre","code");pre.textContent=code;box.appendChild(pre);
+    w.appendChild(box);
+  }
+  return w;
+}
+
+/* ---------------- live panel ---------------- */
+function renderFlow(){
+  const a=A();const routed=a.asset&&a.operation&&a.area;
+  const hasEvd=Object.values(a.evidence).some(x=>x&&x.on);
+  const generated=state.step===7;
+  const f=$("#flow");f.innerHTML="";
+  const nodes=[
+    {t:"Sources",n:"Evidence",on:hasEvd||routed},
+    {t:"Engine",n:"Policy",on:routed},
+    {t:"Issued",n:"Capability",on:generated,cap:true},
+  ];
+  nodes.forEach((nd,i)=>{
+    const node=el("div","node"+(nd.cap?" cap":"")+(nd.on?" on":""));
+    node.innerHTML=`<div class="nt">${nd.t}</div><div class="nn">${nd.n}</div>`;
+    f.appendChild(node);
+    if(i<nodes.length-1){const ar=el("div","arrow"+(i===1?" tocap":"")+(nodes[i].on&&nodes[i+1].on?" on":""),"→");f.appendChild(ar);}
+  });
+}
+function renderLiveMods(){
+  const box=$("#liveMods");box.innerHTML="";
+  const routed=A().asset&&A().operation&&A().area;
+  MODULES.forEach(m=>{
+    const on=routed&&isActive(m.code);
+    const chip=el("div","mchip"+(on?" on":"")+(m.always&&on?" always":""));
+    chip.innerHTML=`<span class="dot"></span><span class="mc">${m.code}</span><span class="ml">${m.name}</span>`;
+    box.appendChild(chip);
+  });
+}
+function syntaxHighlight(obj){
+  let j=JSON.stringify(obj,null,2);
+  j=j.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  return j.replace(/"(\\.|[^"\\])*"(\s*:)?|\b(true|false|null)\b|-?\d+(\.\d+)?/g,m=>{
+    let c="jn";
+    if(/^"/.test(m))c=/:$/.test(m)?"jk":"js";
+    else if(/true|false|null/.test(m))c="jb";
+    return `<span class="${c}">${m}</span>`;
+  });
+}
+function renderPreview(){
+  const box=$("#livePreview");const a=A();
+  if(!a.asset&&!a.operation&&!a.area){box.innerHTML=`<div class="empty-note">Answer the router to start forming a requirement record.</div>`;return;}
+  const rec=buildRecord();
+  box.innerHTML=`<div class="jsonwrap"><pre class="json">${syntaxHighlight(rec)}</pre></div>`;
+}
+
+/* ---------------- stepper ---------------- */
+function renderStepper(){
+  const s=$("#stepper");s.innerHTML="";
+  STEPS.forEach((name,i)=>{
+    const b=el("button","step-pill"+(i===state.step?" active":i<state.step?" done":""));
+    b.disabled=i>furthestAllowed();
+    b.innerHTML=`<div class="bar"></div><div class="lab"><span class="num">${pad(i+1)}</span>${name}</div>`;
+    b.onclick=()=>{if(i<=furthestAllowed()){state.step=i;render();window.scrollTo({top:0,behavior:"smooth"});}};
+    s.appendChild(b);
+  });
+}
+function furthestAllowed(){ // steps unlock as router then actor are completed
+  const a=A();
+  const routerOk=a.area&&a.asset&&a.operation&&a.domain&&a.context;
+  const actorOk=a.actor&&a.modality;
+  if(!routerOk)return Math.max(1,state.step);
+  if(!actorOk)return Math.max(2,state.step);
+  return 7;
+}
+
+/* ---------------- main render ---------------- */
+const RENDERERS=[renderProvenance,renderRouter,renderActor,renderConstraints,renderEvidence,renderConformance,renderLifecycle,renderGenerate];
+function render(){
+  const body=$("#stepBody");body.innerHTML="";
+  body.appendChild(RENDERERS[state.step]());
+  renderStepper();renderFlow();renderLiveMods();renderPreview();
+  // nav
+  $("#backBtn").style.visibility=state.step===0?"hidden":"visible";
+  const next=$("#nextBtn");
+  if(state.step===7){next.textContent="Download record";next.className="btn gen";next.onclick=downloadRecord;}
+  else if(state.step===6){next.textContent="Generate artifacts";next.className="btn gen";next.onclick=tryNext;}
+  else{next.textContent="Continue";next.className="btn primary";next.onclick=tryNext;}
+  $("#warnMsg").textContent="";
+}
+function silent(){ // update live panel without rebuilding step (preserve input focus)
+  renderFlow();renderLiveMods();renderPreview();renderStepper();
+}
+function validateStep(){
+  const a=A();
+  if(state.step===0&&!a.contributor.trim())return"Add your name or handle to continue.";
+  if(state.step===1){
+    if(!a.area||!a.asset||!a.operation||!a.domain||!a.context)return"Complete all five router fields — they drive the branching.";
+  }
+  if(state.step===2){if(!a.actor||!a.modality)return"Choose an actor and a modality.";}
+  return null;
+}
+function tryNext(){
+  const err=validateStep();
+  if(err){$("#warnMsg").textContent=err;return;}
+  if(state.step<7){state.step++;render();window.scrollTo({top:0,behavior:"smooth"});}
+}
+$("#backBtn").onclick=()=>{if(state.step>0){state.step--;render();window.scrollTo({top:0,behavior:"smooth"});}};
+
+/* ---------------- save / load / download ---------------- */
+function downloadJSON(obj,name){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=el("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function downloadRecord(){downloadJSON(buildRecord(),`requirement-${A().asset||"req"}-${A().operation||"op"}.json`);toast("Requirement record downloaded");}
+$("#saveBtn").onclick=()=>{downloadJSON({__intake_draft:true,answers:A()},"intake-draft.json");toast("Draft saved");};
+$("#loadBtn").onclick=()=>$("#loadFile").click();
+$("#loadFile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.answers){state.answers=Object.assign(state.answers,d.answers);state.step=1;render();toast("Draft loaded");}else toast("Not a valid draft file");}catch(_){toast("Could not read file");}};
+  r.readAsText(file);e.target.value="";
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Render Blueprint — deploy as a Node Web Service.
+# In Render: New + → Blueprint → connect the repo containing this file.
+# (If your Render account uses the legacy schema, replace `runtime: node` with `env: node`.)
+services:
+  - type: web
+    name: governance-intake-app
+    runtime: node
+    plan: free
+    region: frankfurt          # pick the region closest to your users
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20.11.1"
