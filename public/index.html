@@ -192,6 +192,37 @@ pre.code{font-family:var(--mono);font-size:12.5px;line-height:1.65;padding:16px;
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fwtag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;line-height:1;padding:4px 7px;border-radius:6px;border:1px solid;white-space:nowrap}
+.fwtag .fwref{font-weight:600;opacity:.82}
+.fw-eu{background:#E7ECFA;border-color:#B9C7F0;color:#2A3F86}
+.fw-iso{background:#DDEFE9;border-color:#B4D8CD;color:#216B5A}
+.fw-nist{background:#E7E9F6;border-color:#C6CBEA;color:#2E3A87}
+.fw-oecd{background:#FBEBD4;border-color:#E7C79B;color:#9C580C}
+.fw-gdpr{background:#FBE6EA;border-color:#EEBDC7;color:#9E3049}
+.fw-duo{background:#EEF0F5;border-color:#D6DAE7;color:#4A4F68}
+.mod-fw{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 15px;background:#fbfbfe;border-bottom:1px solid var(--line)}
+.mod-fw-lab{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);margin-right:2px;font-family:var(--mono)}
+.area-fw{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-6px 0 6px;padding:11px 12px;border:1px dashed var(--line);border-radius:9px;background:#fbfbfe}
+.area-fw-lab{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-2);font-family:var(--mono);margin-right:2px}
+.mchip{flex-direction:column;align-items:stretch;gap:6px}
+.mchip-row{display:flex;align-items:center;gap:9px}
+.chip-fw{display:flex;gap:4px;flex-wrap:wrap;padding-left:16px}
+.fwmini{font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:4px;border:1px solid;line-height:1.3}
+.fw-coverage{border-top:1px solid var(--line);margin-top:4px;padding-top:11px;display:flex;flex-direction:column;gap:7px}
+.fw-coverage-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.fw-coverage-list{display:flex;flex-wrap:wrap;gap:5px}
+.fw-note{margin:16px 20px 12px;font-size:12.5px;color:var(--muted);background:var(--cap-soft);border:1px solid var(--cap-line);border-radius:9px;padding:11px 13px}
+.fw-legend{margin:0 20px 14px;display:flex;flex-wrap:wrap;gap:6px}
+.fw-table{width:calc(100% - 40px);margin:0 20px 22px;border-collapse:collapse;font-size:12.5px}
+.fw-table th,.fw-table td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.fw-table th{background:var(--policy-soft);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--policy)}
+.fw-table td:last-child{line-height:2.1}
+.fw-modname{font-size:11px;color:var(--muted);margin-top:3px}
+a.fwtag{text-decoration:none;cursor:pointer;transition:filter .12s,box-shadow .12s}
+a.fwtag:hover{filter:brightness(.98);box-shadow:0 2px 6px rgba(21,23,59,.14)}
+a.fwtag:focus-visible{outline:2px solid var(--policy);outline-offset:1px}
+a.fwmini{text-decoration:none;cursor:pointer;transition:filter .12s}
+a.fwmini:hover{filter:brightness(.94)}
 .fade{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
@@ -300,16 +331,65 @@ const CREDENTIALS=[
   "identity_role_credential","purpose_declaration","deidentification_certificate"
 ];
 const MODULES=[
-  {code:"M-ENV",name:"Execution environment",guard:s=>["train","aggregate","infer","query"].includes(s.operation),why:"train|aggregate|infer|query"},
-  {code:"M-DERIV",name:"Derivatives & reuse",guard:s=>["gradient","embedding","analytics_result"].includes(s.asset)||["aggregate","train"].includes(s.operation),why:"derived asset · agg|train"},
-  {code:"M-FL",name:"Federated learning",guard:s=>s.context==="federated"&&["train","aggregate"].includes(s.operation),why:"federated + train|aggregate"},
-  {code:"M-PURPOSE",name:"Purpose binding",guard:_=>true,why:"always",always:true},
-  {code:"M-JURIS",name:"Jurisdiction & residency",guard:s=>["raw_dataset","data_slice"].includes(s.asset)||["export","share"].includes(s.operation),why:"source data · export|share"},
-  {code:"M-CONSENT",name:"Consent / DUO",guard:s=>["biomedical","genomics"].includes(s.domain)&&["raw_dataset","data_slice"].includes(s.asset),why:"biomed data"},
-  {code:"M-TEMPORAL",name:"Validity & retention",guard:_=>true,why:"always",always:true},
-  {code:"M-MONITOR",name:"Monitoring obligations",guard:s=>s.modality==="duty"||s.area==="transparency",why:"duty · transparency"},
-  {code:"M-AUDIT",name:"Logging & provenance",guard:s=>s.area==="transparency"||["access","query","infer","export"].includes(s.operation),why:"transparency · access|egress"},
+  {code:"M-ENV",name:"Execution environment",guard:s=>["train","aggregate","infer","query"].includes(s.operation),why:"train|aggregate|infer|query",
+    fw:[{s:"EU AI Act",r:"Art. 15",n:"accuracy, robustness & cybersecurity — 15(5) confidentiality attacks"},{s:"NIST AI RMF",r:"MEASURE 2.7",n:"security & resilience evaluated"},{s:"ISO 42001",r:"A.6.2",n:"secure AI system life cycle"},{s:"ISO 27001",r:"Annex A",n:"information security / confidential execution"}]},
+  {code:"M-DERIV",name:"Derivatives & reuse",guard:s=>["gradient","embedding","analytics_result"].includes(s.asset)||["aggregate","train"].includes(s.operation),why:"derived asset · agg|train",
+    fw:[{s:"EU AI Act",r:"Art. 10",n:"data governance: integrity & access control"},{s:"NIST AI RMF",r:"MEASURE 2.10",n:"privacy risk of derived artifacts"},{s:"ISO 42001",r:"A.7",n:"data for AI systems"},{s:"GDPR",r:"Art. 5(1)(c)",n:"data minimisation (differential privacy)"},{s:"ISO 23894",r:"—",n:"AI risk management"}]},
+  {code:"M-FL",name:"Federated learning",guard:s=>s.context==="federated"&&["train","aggregate"].includes(s.operation),why:"federated + train|aggregate",
+    fw:[{s:"EU AI Act",r:"Art. 10",n:"data governance across sources"},{s:"EU AI Act",r:"Art. 15",n:"robustness of aggregation"},{s:"NIST AI RMF",r:"MEASURE 2.7",n:"security & resilience"},{s:"ISO 42001",r:"A.10",n:"third-party / multi-party relationships"}]},
+  {code:"M-PURPOSE",name:"Purpose binding",guard:_=>true,why:"always",always:true,
+    fw:[{s:"EU AI Act",r:"Art. 3(12)/13",n:"intended purpose"},{s:"NIST AI RMF",r:"MAP 1.1",n:"intended purpose & context established"},{s:"ISO 42001",r:"A.9",n:"responsible use of AI systems"},{s:"GDPR",r:"Art. 5(1)(b)",n:"purpose limitation"},{s:"OECD",r:"Principle 1.2",n:"human-centred values & fairness"}]},
+  {code:"M-JURIS",name:"Jurisdiction & residency",guard:s=>["raw_dataset","data_slice"].includes(s.asset)||["export","share"].includes(s.operation),why:"source data · export|share",
+    fw:[{s:"GDPR",r:"Ch. V, Art. 44–49",n:"international data transfers"},{s:"NIST AI RMF",r:"GOVERN 1.1",n:"legal & regulatory requirements"},{s:"ISO 42001",r:"A.10",n:"cross-party relationships"},{s:"EHDS",r:"Reg. 2025/327",n:"health-data residency"}]},
+  {code:"M-CONSENT",name:"Consent / DUO",guard:s=>["biomedical","genomics"].includes(s.domain)&&["raw_dataset","data_slice"].includes(s.asset),why:"biomed data",
+    fw:[{s:"GDPR",r:"Art. 7 & 9",n:"consent; special-category health/genetic data"},{s:"EU AI Act",r:"Art. 10(5)",n:"special categories for bias detection"},{s:"EHDS",r:"Reg. 2025/327",n:"secondary use of health data"},{s:"DUO",r:"—",n:"Data Use Ontology codes"},{s:"ISO 42001",r:"A.7",n:"data governance"}]},
+  {code:"M-TEMPORAL",name:"Validity & retention",guard:_=>true,why:"always",always:true,
+    fw:[{s:"GDPR",r:"Art. 5(1)(e)",n:"storage limitation"},{s:"EU AI Act",r:"Art. 19",n:"retention of automatically generated logs"},{s:"NIST AI RMF",r:"MANAGE 4",n:"decommissioning & change management"},{s:"ISO 42001",r:"A.7",n:"data lifecycle"}]},
+  {code:"M-MONITOR",name:"Monitoring obligations",guard:s=>s.modality==="duty"||s.area==="transparency",why:"duty · transparency",
+    fw:[{s:"EU AI Act",r:"Art. 72",n:"post-market monitoring"},{s:"EU AI Act",r:"Art. 26(5)",n:"deployer monitoring"},{s:"NIST AI RMF",r:"MANAGE 4.1",n:"post-deployment monitoring"},{s:"ISO 42001",r:"Clause 9",n:"performance evaluation"},{s:"OECD",r:"Principle 1.4",n:"robustness & safety over lifecycle"}]},
+  {code:"M-AUDIT",name:"Logging & provenance",guard:s=>s.area==="transparency"||["access","query","infer","export"].includes(s.operation),why:"transparency · access|egress",
+    fw:[{s:"EU AI Act",r:"Art. 12",n:"record-keeping / automatic event logging"},{s:"EU AI Act",r:"Art. 11+Annex IV",n:"technical documentation"},{s:"NIST AI RMF",r:"GOVERN 1.4",n:"documentation of policies"},{s:"ISO 42001",r:"A.6.2.8",n:"event logging"},{s:"ISO 42001",r:"A.8",n:"information for interested parties"},{s:"OECD",r:"Principle 1.3",n:"transparency & explainability"}]},
 ];
+const AREA_FW={
+  accountability:[{s:"EU AI Act",r:"Art. 14",n:"human oversight"},{s:"EU AI Act",r:"Art. 26",n:"deployer obligations"},{s:"NIST AI RMF",r:"GOVERN 2",n:"accountability structures"},{s:"ISO 42001",r:"Clause 5 / A.3",n:"leadership; internal roles"},{s:"OECD",r:"Principle 1.5",n:"accountability"}],
+  protection:[{s:"EU AI Act",r:"Art. 15",n:"robustness & cybersecurity"},{s:"EU AI Act",r:"Art. 10",n:"data governance"},{s:"NIST AI RMF",r:"MEASURE 2.7/2.10",n:"security; privacy"},{s:"ISO 42001",r:"A.7 / A.6",n:"data; life cycle"},{s:"OECD",r:"Principle 1.4",n:"robustness, security, safety"}],
+  transparency:[{s:"EU AI Act",r:"Art. 12/13/72",n:"records; transparency; monitoring"},{s:"NIST AI RMF",r:"MANAGE 4.1",n:"post-deployment monitoring"},{s:"ISO 42001",r:"A.8 / Clause 9",n:"information; performance evaluation"},{s:"OECD",r:"Principle 1.3",n:"transparency & explainability"}]
+};
+const FW_META={
+  "EU AI Act":"EU AI Act — Regulation (EU) 2024/1689",
+  "ISO 42001":"ISO/IEC 42001:2023 — AI management system",
+  "ISO 27001":"ISO/IEC 27001 — information security",
+  "ISO 23894":"ISO/IEC 23894:2023 — AI risk management",
+  "NIST AI RMF":"NIST AI RMF 1.0 (NIST AI 100-1, 2023)",
+  "OECD":"OECD AI Principles (2019, updated 2024)",
+  "GDPR":"GDPR — Regulation (EU) 2016/679",
+  "EHDS":"European Health Data Space — Reg. (EU) 2025/327",
+  "DUO":"Data Use Ontology (community standard)"
+};
+function fwClass(s){return {"EU AI Act":"fw-eu","EHDS":"fw-eu","ISO 42001":"fw-iso","ISO 27001":"fw-iso","ISO 23894":"fw-iso","NIST AI RMF":"fw-nist","OECD":"fw-oecd","GDPR":"fw-gdpr","DUO":"fw-duo"}[s]||"fw-eu";}
+function fwAbbr(s){return {"EU AI Act":"EU","ISO 42001":"42001","ISO 27001":"27001","ISO 23894":"23894","NIST AI RMF":"NIST","OECD":"OECD","GDPR":"GDPR","EHDS":"EHDS","DUO":"DUO"}[s]||s;}
+function provenanceURL(s,r){
+  r=r||"";
+  const art=re=>{const m=r.match(re);return m?m[1]:null;};
+  if(s==="EU AI Act"){const n=art(/Art\.?\s*(\d+)/);return n?("https://artificialintelligenceact.eu/article/"+n+"/"):"https://artificialintelligenceact.eu/";}
+  if(s==="GDPR"){const n=art(/Art\.?\s*(\d+)/);return n?("https://gdpr-info.eu/art-"+n+"-gdpr/"):"https://gdpr-info.eu/";}
+  if(s==="EHDS")return"https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng";
+  if(s==="ISO 42001")return"https://www.iso.org/standard/81230.html";
+  if(s==="ISO 27001")return"https://www.iso.org/standard/27001";
+  if(s==="ISO 23894")return"https://www.iso.org/standard/77304.html";
+  if(s==="NIST AI RMF")return"https://airc.nist.gov/airmf-resources/airmf/5-sec-core/";
+  if(s==="OECD")return"https://oecd.ai/en/ai-principles";
+  if(s==="DUO")return"https://github.com/EBISPOT/DUO";
+  return"#";
+}
+function fwLink(s,r,titleText){
+  const a=el("a","fwtag "+fwClass(s));
+  a.href=provenanceURL(s,r);a.target="_blank";a.rel="noopener";
+  a.title=(titleText||FW_META[s]||s)+" — opens source";
+  a.innerHTML=`${s}<span class="fwref">${r}</span>`;
+  return a;
+}
+
 const STEPS=["Provenance","Router","Actor & rule","Constraints","Evidence","Conformance","Lifecycle","Generate"];
 
 /* ---------------- state ---------------- */
@@ -408,6 +488,12 @@ function renderProvenance(){
 function renderRouter(){
   const a=A(),w=stepHeader("Section 1 · Router","Classify the requirement","These five answers decide which governance modules load next — the branching you'll see light up on the right.");
   w.appendChild(qBlock("Q1.1","Governance area",single("area",AREAS,a.area,v=>set("area",v),{wide:true}),{required:true}));
+  if(a.area&&AREA_FW[a.area]){
+    const fwn=el("div","area-fw");
+    fwn.appendChild(el("span","area-fw-lab","This area maps to"));
+    AREA_FW[a.area].forEach(x=>{fwn.appendChild(fwLink(x.s,x.r,x.n));});
+    w.appendChild(fwn);
+  }
   w.appendChild(qBlock("Q1.2","Asset class",single("asset",ASSETS,a.asset,v=>{a.asset=v;if(!OPS_BY_ASSET[v].includes(a.operation))a.operation="";render();}),{required:true}));
   if(a.asset){
     w.appendChild(qBlock("Q1.3","Operation",single("operation",OPS_BY_ASSET[a.asset],a.operation,v=>set("operation",v)),{required:true,hint:`Filtered to operations valid for <span style="font-family:var(--mono)">${a.asset}</span>.`}));
@@ -441,6 +527,13 @@ function moduleShell(code,name,why,inner){
   h.appendChild(el("span","mod-name",name));
   h.appendChild(el("span","mod-why",why));
   m.appendChild(h);
+  const meta=MODULES.find(x=>x.code===code);
+  if(meta&&meta.fw&&meta.fw.length){
+    const fwrow=el("div","mod-fw");
+    fwrow.appendChild(el("span","mod-fw-lab","Grounded in"));
+    meta.fw.forEach(x=>{fwrow.appendChild(fwLink(x.s,x.r,x.n));});
+    m.appendChild(fwrow);
+  }
   const b=el("div","mod-body");b.appendChild(inner);m.appendChild(b);
   return m;
 }
@@ -632,6 +725,9 @@ function buildRecord(){
   rec.deployment_context=a.context||null; rec.domain=a.domain||null;
   rec.priority=a.priority; rec.normative_source=a.normative_source||null;
   rec.owner_wg=a.owner_wg; rec.status=a.status;
+  const fwmap=[];
+  activeModules().forEach(m=>{(m.fw||[]).forEach(x=>fwmap.push({module:m.code,standard:x.s,ref:x.r,requirement:x.n}));});
+  if(fwmap.length)rec.framework_mappings=fwmap;
   return rec;
 }
 function buildODRL(){
@@ -672,6 +768,29 @@ function buildRego(){
 }
 
 /* ---------------- generate step ---------------- */
+function buildFwTab(){
+  const a=A();
+  const wrap=el("div");
+  const note=el("div","fw-note");
+  note.innerHTML='<b>Framework cross-references.</b> Informative mappings to guide drafting and audit — not legal advice or a certification claim. Verify against the current text of each instrument.';
+  wrap.appendChild(note);
+  const used=[];
+  const add=s=>{if(!used.includes(s))used.push(s);};
+  if(AREA_FW[a.area])AREA_FW[a.area].forEach(x=>add(x.s));
+  activeModules().forEach(m=>(m.fw||[]).forEach(x=>add(x.s)));
+  const legend=el("div","fw-legend");
+  used.forEach(s=>{const t=el("a","fwtag "+fwClass(s));t.href=provenanceURL(s,"");t.target="_blank";t.rel="noopener";t.textContent=s;t.title=(FW_META[s]||s)+" — opens source";legend.appendChild(t);});
+  wrap.appendChild(legend);
+  const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  const tagHtml=arr=>arr.map(x=>`<a class="fwtag ${fwClass(x.s)}" href="${provenanceURL(x.s,x.r)}" target="_blank" rel="noopener" title="${esc(x.n)} — opens source">${esc(x.s)}<span class="fwref">${esc(x.r)}</span></a>`).join(" ");
+  const table=el("table","fw-table");
+  let rows='<tr><th>Module / area</th><th>Framework references</th></tr>';
+  if(AREA_FW[a.area])rows+=`<tr><td><span class="mod-code">${a.area}</span><div class="fw-modname">governance area</div></td><td>${tagHtml(AREA_FW[a.area])}</td></tr>`;
+  activeModules().forEach(m=>{rows+=`<tr><td><span class="mod-code">${m.code}</span><div class="fw-modname">${m.name}</div></td><td>${tagHtml(m.fw||[])}</td></tr>`;});
+  table.innerHTML=rows;
+  wrap.appendChild(table);
+  return wrap;
+}
 function renderGenerate(){
   const a=A();
   const w=el("div","fade");
@@ -690,11 +809,12 @@ function renderGenerate(){
   w.appendChild(grid);
   // tabs
   const tabs=el("div","tabs");
-  [["record","Requirement record"],["odrl","ODRL skeleton"],["rego","Rego skeleton"],["conf","Conformance test"]].forEach(([k,l])=>{
+  [["record","Requirement record"],["odrl","ODRL skeleton"],["rego","Rego skeleton"],["conf","Conformance test"],["fw","Frameworks"]].forEach(([k,l])=>{
     const t=el("button","tab"+(state.genTab===k?" sel":""),l);t.onclick=()=>{state.genTab=k;render();};tabs.appendChild(t);
   });
   w.appendChild(tabs);
-  if(state.genTab==="conf"){
+  if(state.genTab==="fw"){ w.appendChild(buildFwTab()); }
+  else if(state.genTab==="conf"){
     const table=el("table","conf-table");
     table.innerHTML=`<tr><th>Case</th><th>Evidence bundle</th><th>Expected</th></tr>
       <tr><td class="verdict pass">PASS</td><td>${(a.passEx||"—").replace(/</g,"&lt;")}</td><td class="verdict pass">allow</td></tr>
@@ -735,9 +855,24 @@ function renderLiveMods(){
   MODULES.forEach(m=>{
     const on=routed&&isActive(m.code);
     const chip=el("div","mchip"+(on?" on":"")+(m.always&&on?" always":""));
-    chip.innerHTML=`<span class="dot"></span><span class="mc">${m.code}</span><span class="ml">${m.name}</span>`;
+    let fwmini="";
+    if(on&&m.fw){const seen=[];m.fw.forEach(x=>{if(!seen.includes(x.s))seen.push(x.s);});
+      fwmini=`<div class="chip-fw">`+seen.map(s=>`<a class="fwmini ${fwClass(s)}" href="${provenanceURL(s,'')}" target="_blank" rel="noopener" title="${(FW_META[s]||s).replace(/"/g,'&quot;')} — opens source">${fwAbbr(s)}</a>`).join("")+`</div>`;}
+    chip.innerHTML=`<div class="mchip-row"><span class="dot"></span><span class="mc">${m.code}</span><span class="ml">${m.name}</span></div>${fwmini}`;
     box.appendChild(chip);
   });
+  if(routed){
+    const modCount={};
+    activeModules().forEach(m=>{const seen=new Set();(m.fw||[]).forEach(x=>{if(!seen.has(x.s)){seen.add(x.s);modCount[x.s]=(modCount[x.s]||0)+1;}});});
+    const items=Object.entries(modCount).sort((a,b)=>b[1]-a[1]);
+    if(items.length){
+      const strip=el("div","fw-coverage");
+      strip.appendChild(el("div","fw-coverage-h","Framework coverage · active modules"));
+      const list=el("div","fw-coverage-list");
+      items.forEach(([s,c])=>{const it=el("a","fwtag "+fwClass(s));it.href=provenanceURL(s,"");it.target="_blank";it.rel="noopener";it.innerHTML=`${s}<span class="fwref">${c}</span>`;it.title=(FW_META[s]||s)+" — opens source";list.appendChild(it);});
+      strip.appendChild(list);box.appendChild(strip);
+    }
+  }
 }
 function syntaxHighlight(obj){
   let j=JSON.stringify(obj,null,2);
