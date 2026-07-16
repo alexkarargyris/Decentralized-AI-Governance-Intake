@@ -223,6 +223,39 @@ a.fwtag:hover{filter:brightness(.98);box-shadow:0 2px 6px rgba(21,23,59,.14)}
 a.fwtag:focus-visible{outline:2px solid var(--policy);outline-offset:1px}
 a.fwmini{text-decoration:none;cursor:pointer;transition:filter .12s}
 a.fwmini:hover{filter:brightness(.94)}
+.mod-other{border-top:1px dashed var(--line)}
+.mod-other .q-id{color:var(--capability)}
+.catchall{margin-top:18px;border:1px dashed var(--cap-line);background:linear-gradient(0deg,var(--cap-soft),transparent 160%);border-radius:10px;padding:15px 16px}
+.catchall-h{font-family:var(--display);font-weight:600;font-size:15px}
+.catchall-sub{font-size:12.5px;color:var(--muted);margin:4px 0 11px;line-height:1.5}
+.conf-guide{font-size:13px;color:var(--muted);background:var(--policy-soft);border:1px solid #cfd3ea;border-radius:9px;padding:11px 13px;margin-bottom:12px;line-height:1.5}
+.conf-guide b{color:var(--ink)}
+.conf-actions{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.conf-btn{font-size:12.5px;padding:8px 13px;border-radius:8px;border:1px solid var(--policy);background:var(--surface);color:var(--policy);font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.conf-btn:hover{background:var(--policy-soft)}
+.conf-btn.alt{border-color:var(--capability);color:var(--capability)}
+.conf-btn.alt:hover{background:var(--cap-soft)}
+.conf-example{border:1px solid var(--cap-line);background:linear-gradient(160deg,var(--cap-soft),#fff);border-radius:11px;padding:15px 16px;margin:2px 0 14px}
+.ce-h{font-family:var(--display);font-weight:600;font-size:14px;margin-bottom:6px}
+.ce-p{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.55}
+.ce-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ce-tag{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:5px 8px;border-radius:6px;flex:none;line-height:1.2}
+.ce-tag.pass{background:var(--verify-soft);color:var(--verify);border:1px solid #b4d8cd}
+.ce-tag.fail{background:#FBE6EA;color:var(--danger);border:1px solid #eebdc7}
+.ce-row code{font-family:var(--mono);font-size:11.5px;color:#3a3f5c;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;flex:1;min-width:200px;word-break:break-word;line-height:1.5}
+.ce-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.complete{margin-top:6px;border:1px solid var(--line);border-radius:11px;padding:16px;background:#fbfbfe}
+.complete-h{font-family:var(--display);font-weight:600;font-size:14.5px}
+.complete-bar{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:11px 0 13px}
+.complete-fill{height:100%;background:var(--capability);transition:width .3s}
+.complete-fill.full{background:var(--verify)}
+.complete-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.complete-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.complete-item.ok{color:var(--ink)}
+.ci-dot{font-family:var(--mono);width:15px;text-align:center;color:var(--muted-2)}
+.complete-item.ok .ci-dot{color:var(--verify)}
+.complete-note{font-size:12px;color:var(--muted);margin-top:13px;border-top:1px solid var(--line);padding-top:11px;line-height:1.5}
+.complete-note code{font-family:var(--mono);font-size:11px;background:var(--policy-soft);padding:1px 5px;border-radius:4px;color:var(--policy)}
 .fade{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
@@ -390,7 +423,7 @@ function fwLink(s,r,titleText){
   return a;
 }
 
-const STEPS=["Provenance","Router","Actor & rule","Constraints","Evidence","Conformance","Lifecycle","Generate"];
+const STEPS=["Provenance","Router","Actor & rule","Constraints","Evidence","Conformance","Review","Generate"];
 
 /* ---------------- state ---------------- */
 let state={ step:0, answers:{
@@ -407,7 +440,8 @@ let state={ step:0, answers:{
   monEvents:[],monImmutable:"no",monProvenance:"",
   evidence:{}, evidenceEdited:false,
   passEx:"",failEx:"",
-  priority:"MUST",status:"draft",conflicts:""
+  priority:"MUST",conflicts:"",
+  custom:{}, additionalConstraints:"", confHelp:false
 }, genTab:"record" };
 
 /* ---------------- helpers ---------------- */
@@ -518,6 +552,12 @@ function renderConstraints(){
   const mods=activeModules();
   const w=stepHeader("Section 4 · Constraints","Conditions & obligations",`${mods.length} module${mods.length!==1?"s":""} loaded from your router answers. Only relevant conditions are shown.`);
   mods.forEach(m=>w.appendChild(renderModule(m.code)));
+  const a=A();
+  const gc=el("div","catchall");
+  gc.appendChild(el("div","catchall-h","Additional constraints or support needed"));
+  gc.appendChild(el("div","catchall-sub","Intake catch-all — flag anything the modules above don't cover: a new constraint type, a tooling gap, or a use-case-specific need. Captured in the record for the working group."));
+  gc.appendChild(textArea(a.additionalConstraints,v=>{a.additionalConstraints=v;silent();},"e.g. need support for consent-withdrawal propagation across cached embeddings"));
+  w.appendChild(gc);
   return w;
 }
 function moduleShell(code,name,why,inner){
@@ -534,7 +574,17 @@ function moduleShell(code,name,why,inner){
     meta.fw.forEach(x=>{fwrow.appendChild(fwLink(x.s,x.r,x.n));});
     m.appendChild(fwrow);
   }
-  const b=el("div","mod-body");b.appendChild(inner);m.appendChild(b);
+  const b=el("div","mod-body");b.appendChild(inner);
+  const ans=A();
+  const oq=el("div","q mod-other");
+  const oh=el("div","q-head");
+  oh.appendChild(el("span","q-id","+ other"));
+  oh.appendChild(el("span","q-label","Other constraint for this module"));
+  oq.appendChild(oh);
+  oq.appendChild(el("div","q-hint","Free text — anything this module doesn't capture. Flagged in the record for reviewers."));
+  oq.appendChild(textArea((ans.custom&&ans.custom[code])||"",v=>{if(!ans.custom)ans.custom={};ans.custom[code]=v;silent();},"e.g. must also pin the container image digest"));
+  b.appendChild(oq);
+  m.appendChild(b);
   return m;
 }
 function renderModule(code){
@@ -657,17 +707,81 @@ function defaultIssuance(c){
   return"third_party";
 }
 
+function buildConfExample(){
+  const a=A();
+  const creds=Object.entries(a.evidence||{}).filter(([k,v])=>v&&v.on).map(([k])=>k);
+  const list=creds.length?creds:["data_steward_signoff","payment_receipt","tee_attestation","ethics_irb_approval","identity_role_credential"];
+  const decor=k=>{if(k==="tee_attestation"&&a.envTee&&a.envTee.length){const ts=a.envTee.filter(x=>x!=="any_valid").map(x=>x.toUpperCase());if(ts.length)return k+" ("+ts.join("/")+")";}return k;};
+  let passParts=list.map(k=>decor(k)+" \u2713");
+  if(a.purRestrict==="yes"&&a.purPermitted&&a.purPermitted.length)passParts.push("purpose="+a.purPermitted[0]);
+  const pass=passParts.join(", ")+"  \u2192  allow";
+  const dropOrder=["tee_attestation","dp_noise_attestation","ethics_irb_approval","data_steward_signoff"];
+  const dropped=list.find(k=>dropOrder.includes(k))||list[0];
+  let failParts=list.filter(k=>k!==dropped).map(k=>decor(k)+" \u2713");
+  failParts.push(dropped+" \u2717 (missing)");
+  const reason=dropped==="tee_attestation"?"protected-compute requirement unmet":dropped==="ethics_irb_approval"?"ethics approval required":dropped==="dp_noise_attestation"?"privacy attestation absent":"required credential absent";
+  const fail=failParts.join(", ")+"  \u2192  deny ("+reason+")";
+  return {pass,fail};
+}
+function buildConfExampleBox(){
+  const ex=buildConfExample();
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const box=el("div","conf-example");
+  box.innerHTML=`
+    <div class="ce-h">What is an evidence bundle?</div>
+    <p class="ce-p">It's the set of credentials a requester would present, plus the verdict the policy should return. Free text is fine — a reviewer reads it and turns it into an automated test. A good pair shows one bundle that should <b>pass</b> and one that should <b>fail</b> because a required credential is missing or wrong. Use the credential names from the Evidence step.</p>
+    <div class="ce-row"><span class="ce-tag pass">PASS</span><code>${esc(ex.pass)}</code></div>
+    <div class="ce-row"><span class="ce-tag fail">FAIL</span><code>${esc(ex.fail)}</code></div>
+    <p class="ce-note">This example is built from the credentials you selected. Click <b>Prefill from my answers</b> to drop it into the boxes, then edit the values.</p>`;
+  return box;
+}
+function recommendedChecks(rec,a){
+  return [
+    {k:"Contributor name",ok:!!(a.contributor&&a.contributor.trim())},
+    {k:"One-line statement",ok:!!(a.statement&&a.statement.trim())},
+    {k:"A constraint, duty, or write-in",ok:!!((rec.constraints&&rec.constraints.length)||(rec.duties&&rec.duties.length)||(rec.prohibitions&&rec.prohibitions.length)||(rec.custom_constraints&&rec.custom_constraints.length)||(a.additionalConstraints&&a.additionalConstraints.trim()))},
+    {k:"A required credential",ok:Object.values(a.evidence||{}).some(v=>v&&v.on)},
+    {k:"PASS example",ok:!!(a.passEx&&a.passEx.trim())},
+    {k:"FAIL example",ok:!!(a.failEx&&a.failEx.trim())},
+  ];
+}
+function completenessItems(){const a=A();return recommendedChecks(buildRecord(),a);}
+function buildCompleteness(){
+  const items=completenessItems();
+  const done=items.filter(i=>i.ok).length,total=items.length;
+  const wrap=el("div","complete");
+  wrap.appendChild(el("div","complete-h",`Ready to submit — ${done} of ${total} recommended fields complete`));
+  const bar=el("div","complete-bar");const fill=el("div","complete-fill");fill.style.width=Math.round(done/total*100)+"%";if(done===total)fill.classList.add("full");bar.appendChild(fill);wrap.appendChild(bar);
+  const list=el("div","complete-list");
+  items.forEach(i=>{const row=el("div","complete-item"+(i.ok?" ok":""));row.innerHTML=`<span class="ci-dot">${i.ok?"\u2713":"\u25CB"}</span><span>${i.k}</span>`;list.appendChild(row);});
+  wrap.appendChild(list);
+  const miss=items.filter(i=>!i.ok).length;
+  const note=el("div","complete-note");
+  note.innerHTML=miss?`This is an intake form — missing items <b>won't block submission</b>. They're recorded as <code>incomplete_fields</code> so the working group can complete them.`:`All recommended fields are filled. Generate the artifacts on the next step.`;
+  wrap.appendChild(note);
+  return wrap;
+}
 function renderConformance(){
   const a=A(),w=stepHeader("Section 6 · Conformance","Make it self-testing","A pass example and a fail example turn this requirement into an automated regression test that travels with the policy object.");
-  w.appendChild(qBlock("Q6.1","PASS — an evidence bundle that should be granted",textArea(a.passEx,v=>{a.passEx=v;silent();},"steward sig ✓, payment receipt ✓, TDX attestation ✓, IRB ✓, purpose=research → allow")));
-  w.appendChild(qBlock("Q6.2","FAIL — a bundle that should be denied (and why)",textArea(a.failEx,v=>{a.failEx=v;silent();},"steward sig ✓, payment ✓, no TEE attestation → deny (protected-compute requirement unmet)")));
+  const guide=el("div","conf-guide");
+  guide.innerHTML='<b>Format:</b> list the credentials the requester would present (with any key values), then the expected verdict (allow / deny). One bundle per box. Not sure? Open the example or prefill from your answers.';
+  w.appendChild(guide);
+  const bar=el("div","conf-actions");
+  const info=el("button","conf-btn");info.type="button";info.innerHTML=(a.confHelp?"\u25BE":"\u25B8")+" What do I put here? See an example";
+  info.onclick=()=>{a.confHelp=!a.confHelp;render();};bar.appendChild(info);
+  const pf=el("button","conf-btn alt");pf.type="button";pf.textContent="Prefill from my answers";
+  pf.onclick=()=>{const ex=buildConfExample();a.passEx=ex.pass;a.failEx=ex.fail;render();toast("Prefilled — edit as needed");};bar.appendChild(pf);
+  w.appendChild(bar);
+  if(a.confHelp)w.appendChild(buildConfExampleBox());
+  w.appendChild(qBlock("Q6.1","PASS — an evidence bundle that should be granted",textArea(a.passEx,v=>{a.passEx=v;silent();},"data_steward_signoff \u2713, payment_receipt \u2713, tee_attestation (TDX) \u2713, ethics_irb_approval \u2713, purpose=research  \u2192  allow")));
+  w.appendChild(qBlock("Q6.2","FAIL — a bundle that should be denied (and why)",textArea(a.failEx,v=>{a.failEx=v;silent();},"data_steward_signoff \u2713, payment_receipt \u2713, tee_attestation \u2717 (missing)  \u2192  deny (protected-compute requirement unmet)")));
   return w;
 }
 function renderLifecycle(){
-  const a=A(),w=stepHeader("Section 7 · Lifecycle","Priority & status","Set how binding this is and how it relates to other requirements in the registry.");
+  const a=A(),w=stepHeader("Section 7 · Review","Priority & completeness","Set how binding this requirement is, then review completeness before generating the artifacts on the next step.");
   w.appendChild(qBlock("Q7.1","Priority",single("priority",["MUST","SHOULD","MAY"],a.priority,v=>set("priority",v))));
   w.appendChild(qBlock("Q7.2","Conflicts or dependencies",textInput(a.conflicts,v=>{a.conflicts=v;silent();},"e.g. depends on REQ-0002; conflicts with REQ-0011")));
-  w.appendChild(qBlock("Q7.4","Submit as",single("status",[{k:"draft",n:"Draft"},{k:"proposed_for_review",n:"Proposed for review"}],a.status,v=>set("status",v))));
+  w.appendChild(buildCompleteness());
   return w;
 }
 
@@ -722,12 +836,18 @@ function buildRecord(){
   if(duties.length)rec.duties=duties;
   if(evd.length)rec.required_evidence=evd;
   rec.conformance={pass_example:a.passEx||"",fail_example:a.failEx||""};
+  const custom=[];
+  activeModules().forEach(m=>{const t=a.custom&&a.custom[m.code];if(t&&t.trim())custom.push({module:m.code,note:t.trim()});});
+  if(custom.length)rec.custom_constraints=custom;
+  if(a.additionalConstraints&&a.additionalConstraints.trim())rec.additional_constraints=a.additionalConstraints.trim();
   rec.deployment_context=a.context||null; rec.domain=a.domain||null;
   rec.priority=a.priority; rec.normative_source=a.normative_source||null;
-  rec.owner_wg=a.owner_wg; rec.status=a.status;
+  rec.owner_wg=a.owner_wg; rec.status="submitted";
   const fwmap=[];
   activeModules().forEach(m=>{(m.fw||[]).forEach(x=>fwmap.push({module:m.code,standard:x.s,ref:x.r,requirement:x.n}));});
   if(fwmap.length)rec.framework_mappings=fwmap;
+  const missing=recommendedChecks(rec,a).filter(i=>!i.ok).map(i=>i.k);
+  if(missing.length)rec.incomplete_fields=missing;
   return rec;
 }
 function buildODRL(){
@@ -741,6 +861,11 @@ function buildODRL(){
   if((rec.prohibitions||[]).length){
     const extra=rec.prohibitions.map(p=>({action:p.action,...(p.constraint?{constraint:p.constraint.map(c=>({leftOperand:c.left_operand,operator:c.operator,rightOperand:c.right_operand}))}:{})}));
     doc.prohibition=(doc.prohibition||[]).concat(extra);
+  }
+  if((rec.custom_constraints&&rec.custom_constraints.length)||rec.additional_constraints){
+    doc.intakeAnnotations={note:"non-normative — write-in items for reviewer follow-up"};
+    if(rec.custom_constraints)doc.intakeAnnotations.customConstraints=rec.custom_constraints;
+    if(rec.additional_constraints)doc.intakeAnnotations.additional=rec.additional_constraints;
   }
   return JSON.stringify(doc,null,2);
 }
@@ -764,6 +889,8 @@ function buildRego(){
   L.push(`}`);
   L.push(``,`valid_credential(c) {`,`  c.valid == true`,`  c.expiry > time.now_ns()`,`}`);
   if((rec.prohibitions||[]).length){L.push(``,`# prohibitions (deny overrides)`);rec.prohibitions.forEach(p=>{L.push(`deny { input.action == "${p.action}" }`);});}
+  if(rec.custom_constraints&&rec.custom_constraints.length){L.push("");L.push("# --- write-in constraints (review & formalize) ---");rec.custom_constraints.forEach(c=>L.push("# ["+c.module+"] "+c.note));}
+  if(rec.additional_constraints){L.push("");L.push("# --- additional constraints / support needed ---");L.push("# "+rec.additional_constraints);}
   return L.join("\n");
 }
 
